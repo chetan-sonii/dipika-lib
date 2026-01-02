@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexLib | Next Gen Library</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='index/styles.css') }}">
+</head>
+<body>
+
+    <div class="bg-shape-1 animate__animated animate__fadeIn"></div>
+
+    <header class="navbar-area animate__animated animate__fadeInDown">
+        <div class="container">
+            <nav class="navbar navbar-expand-lg custom-nav">
+                <div class="container-fluid">
+                    
+                    <a class="navbar-brand" href="#">
+                        <i class="bi bi-book-half"></i> Dipika<span>Lib</span>
+                    </a>
+
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="navbarContent">
+                        <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a class="nav-link active" aria-current="page" href="#home">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#about">About</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#services">Services</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#stats">Stats</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#contact">Contact</a>
+                            </li>
+                        </ul>
+
+                        <div class="d-flex align-items-center">
+                            
+                            <div class="auth-guest d-flex gap-2">
+                                {% if current_user.is_authenticated %} {% if current_user.role == "admin" %}  
+                                    <a href="#login" class="btn btn-custom-login">
+                                        Admin Dashboard
+                                    </a>
+                                    <a href="#register" class="btn btn-custom-register">
+                                        Logout
+                                    </a>
+                                {% endif %}
+                                {% elif current_user.is_authenticated %} {% if current_user.role == "member" %}  
+                                    <a href="#login" class="btn btn-custom-login">
+                                      My Account
+                                    </a>
+                                    <a href="#register" class="btn btn-custom-register">
+                                      Logout
+                                    </a>
+                                {% endif %}
+                                {% else %}
+                                
+                                    <a href="{{ url_for('auth.login') }}" class="btn btn-custom-login">
+                                        Login
+                                    </a>
+                                    <a href="{{ url_for('auth.register') }}" class="btn btn-custom-register">
+                                      Register
+                                    </a>  
+                                {% endif %}
+
+                            </div>
+
+
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <<section id="home" class="hero-wrapper">
+      <div class="hero-blob blob-1"></div>
+      <div class="hero-blob blob-2"></div>
+  
+      <div class="container">
+          <div class="row align-items-center min-vh-100">
+              
+              <div class="col-lg-6 hero-text-content z-3">
+                  <h6 class="text-uppercase fw-bold ls-2 mb-3 animate__animated animate__fadeInDown" style="color: var(--color-accent); letter-spacing: 2px;">
+                      Modern Digital Library
+                  </h6>
+                  <h1 class="hero-display animate__animated animate__fadeInLeft">
+                      Unlock the <span class="accent-text">Universe</span> <br> of <span class="primary-text">Knowledge</span>
+                  </h1>
+                  <p class="hero-lead animate__animated animate__fadeInLeft animate__delay-1s">
+                      Dive into over 12,000 digital books and journals. Your next great idea starts with a simple search.
+                  </p>
+  
+                  <!-- <div class="glass-search-container animate__animated animate__fadeInUp animate__delay-1s mb-5">
+                      <form class="d-flex align-items-center p-2">
+                          <i class="bi bi-search ms-3 text-muted"></i>
+                          <input type="text" id="heroSearchInput" class="form-control" placeholder="Search for books...">
+                          <button class="btn btn-hero-search" type="submit">Search</button>
+                      </form>
+                  </div> -->
+  
+                  <div class="d-flex gap-4 animate__animated animate__fadeIn animate__delay-2s">
+                      <div class="stat-item">
+                          <h4 class="fw-bold mb-0">12k+</h4>
+                          <span>Books</span>
+                      </div>
+                      <div class="stat-divider"></div>
+                      <div class="stat-item">
+                          <h4 class="fw-bold mb-0">5k+</h4>
+                          <span>Members</span>
+                      </div>
+                      <div class="stat-divider"></div>
+                      <div class="stat-item">
+                          <h4 class="fw-bold mb-0">2k+</h4>
+                          <span>Journals</span>
+                      </div>
+                  </div>
+              </div>
+  
+              <div class="col-lg-6 d-none d-lg-block position-relative">
+                  <div class="book-visual-container animate__animated animate__zoomIn">
+                      <div class="floating-card card-1 card-blue">
+                          <i class="bi bi-cpu mb-3"></i>
+                          <h5>Quantum Physics</h5>
+                          <small>S. Hawking</small>
+                      </div>
+                      <div class="floating-card card-2 card-red">
+                          <i class="bi bi-palette mb-3"></i>
+                          <h5>Modern Art</h5>
+                          <small>V. Van Gogh</small>
+                      </div>
+                      <div class="floating-card card-3 card-lime">
+                          <i class="bi bi-tree mb-3"></i>
+                          <h5>Eco Systems</h5>
+                          <small>D. Attenborough</small>
+                      </div>
+                      <div class="shape-blob"></div>
+                  </div>
+              </div>
+  
+          </div>
+      </div>
+  </section>
+    
+
+  <section id="about" class="about-section py-5 position-relative">
+    <!-- <div class="about-watermark">EST. 2024</div> -->
+
+    <div class="container py-5">
+        <div class="row align-items-center">
+            
+            <div class="col-lg-5 mb-5 mb-lg-0">
+                <div class="about-image-wrapper">
+                    <div class="main-img-box animate__animated animate__fadeIn">
+                        <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80" alt="Library" class="img-fluid custom-rounded shadow-lg">
+                    </div>
+                    <div class="accent-box-lime animate__animated animate__zoomIn animate__delay-1s"></div>
+                    <div class="accent-box-blue animate__animated animate__zoomIn animate__delay-2s">
+                        <i class="bi bi-quote text-white display-5"></i>
+                        <p class="mb-0 text-white small mt-2">Empowering minds through digital accessibility.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7 ps-lg-5">
+                <div class="about-content-area">
+                    <div class="section-badge mb-3">Our Story</div>
+                    <h2 class="about-title mb-4">A Modern Sanctuary for <span class="text-primary-color">Curious Minds</span></h2>
+                    
+                    <p class="about-text mb-4">
+                        NexLib was born from a simple idea: that knowledge should be as fluid and accessible as the digital world we live in. We aren't just a collection of books; we are a <strong>nexus</strong> of interaction, technology, and community.
+                    </p>
+
+                    <div class="row g-4 mt-2">
+                        <div class="col-sm-6">
+                            <div class="value-card">
+                                <div class="icon-circle bg-red-soft">
+                                    <i class="bi bi-shield-check" style="color: var(--color-accent);"></i>
+                                </div>
+                                <h5>Secure Access</h5>
+                                <p class="small text-muted mb-0">Encrypted digital vaults for all your research materials.</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="value-card">
+                                <div class="icon-circle bg-blue-soft">
+                                    <i class="bi bi-infinity" style="color: var(--color-primary);"></i>
+                                </div>
+                                <h5>Infinite Growth</h5>
+                                <p class="small text-muted mb-0">Daily updates to our catalog across 50+ categories.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5">
+                        <button class="btn btn-about-more">Learn Our Vision <i class="bi bi-arrow-up-right ms-2"></i></button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+<section id="services" class="services-section py-5">
+  <div class="container py-5">
+      <div class="row mb-5 align-items-end">
+          <div class="col-lg-6">
+              <div class="section-badge mb-3">What We Offer</div>
+              <h2 class="about-title">Services Tailored for <br><span class="accent-text">Modern Readers</span></h2>
+          </div>
+          <div class="col-lg-6">
+              <p class="hero-lead mb-0">From physical archives to cloud-based research tools, we provide the infrastructure for your intellectual journey.</p>
+          </div>
+      </div>
+
+      <div class="row g-4">
+          <div class="col-lg-4 col-md-6">
+              <div class="service-card card-primary animate__animated animate__fadeInUp">
+                  <div class="service-icon"><i class="bi bi-cloud-arrow-down"></i></div>
+                  <h4>Digital Vault</h4>
+                  <p>Instant access to over 5,000+ E-books and scientific journals from any device, anywhere.</p>
+                  <a href="#" class="service-link">Explore Vault <i class="bi bi-arrow-right"></i></a>
+              </div>
+          </div>
+          <div class="col-lg-4 col-md-6">
+              <div class="service-card card-lime animate__animated animate__fadeInUp animate__delay-1s">
+                  <div class="service-icon"><i class="bi bi-pennant"></i></div>
+                  <h4>Study Hubs</h4>
+                  <p>Bookable high-tech private pods equipped with gigabit internet and ergonomic design.</p>
+                  <a href="#" class="service-link">Reserve Space <i class="bi bi-arrow-right"></i></a>
+              </div>
+          </div>
+          <div class="col-lg-4 col-md-6">
+              <div class="service-card card-accent animate__animated animate__fadeInUp animate__delay-2s">
+                  <div class="service-icon"><i class="bi bi-magic"></i></div>
+                  <h4>AI Curator</h4>
+                  <p>Our intelligent system suggests your next read based on your research patterns and interests.</p>
+                  <a href="#" class="service-link">Try AI Curator <i class="bi bi-arrow-right"></i></a>
+              </div>
+          </div>
+      </div>
+  </div>
+</section>
+
+<section id="stats" class="stats-section position-relative">
+  <div class="stats-curve"></div>
+  
+  <div class="container position-relative z-2">
+      <div class="stats-glass-panel">
+          <div class="row text-center g-4">
+              <div class="col-md-3 col-6">
+                  <div class="stat-box">
+                      <h2 class="counter" data-target="12000">0</h2>
+                      <p>Cataloged Items</p>
+                  </div>
+              </div>
+              <div class="col-md-3 col-6">
+                  <div class="stat-box">
+                      <h2 class="counter" data-target="8500">0</h2>
+                      <p>Active Members</p>
+                  </div>
+              </div>
+              <div class="col-md-3 col-6">
+                  <div class="stat-box">
+                      <h2 class="counter" data-target="45">0</h2>
+                      <p>Global Branches</p>
+                  </div>
+              </div>
+              <div class="col-md-3 col-6">
+                  <div class="stat-box">
+                      <h2 class="counter" data-target="24">0</h2>
+                      <p>Hours Support</p>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
+</section>
+<section id="contact" class="contact-section py-5 position-relative">
+  <div class="container py-5">
+      <div class="row g-5 align-items-center">
+          
+          <div class="col-lg-5">
+              <div class="section-badge mb-3">Get In Touch</div>
+              <h2 class="about-title mb-4">Have Questions? <br><span class="accent-text">Reach Out</span> to Us.</h2>
+              <p class="hero-lead">Whether you're looking for a specific manuscript or need help with digital access, our team is here to guide you.</p>
+              
+              <div class="contact-info-list mt-5">
+                  <div class="d-flex align-items-center mb-4">
+                      <div class="contact-icon-box bg-blue-soft"><i class="bi bi-geo-alt-fill"></i></div>
+                      <div class="ms-3">
+                          <p class="mb-0 fw-bold">Location</p>
+                          <small class="text-muted">123 Library Lane, Knowledge City</small>
+                      </div>
+                  </div>
+                  <div class="d-flex align-items-center mb-4">
+                      <div class="contact-icon-box bg-red-soft"><i class="bi bi-envelope-paper-fill"></i></div>
+                      <div class="ms-3">
+                          <p class="mb-0 fw-bold">Email</p>
+                          <small class="text-muted">hello@nexlib.com</small>
+                      </div>
+                  </div>
+              </div>
+          </div>
+
+          <div class="col-lg-7">
+              <div class="contact-form-card animate__animated animate__fadeInRight">
+                  <form>
+                      <div class="row g-3">
+                          <div class="col-md-6">
+                              <label class="form-label small fw-bold">Full Name</label>
+                              <input type="text" class="form-control custom-input" placeholder="John Doe">
+                          </div>
+                          <div class="col-md-6">
+                              <label class="form-label small fw-bold">Email Address</label>
+                              <input type="email" class="form-control custom-input" placeholder="john@example.com">
+                          </div>
+                          <div class="col-12">
+                              <label class="form-label small fw-bold">Subject</label>
+                              <select class="form-select custom-input">
+                                  <option selected>Membership Inquiry</option>
+                                  <option>Book Request</option>
+                                  <option>Technical Support</option>
+                              </select>
+                          </div>
+                          <div class="col-12">
+                              <label class="form-label small fw-bold">Message</label>
+                              <textarea class="form-control custom-input" rows="4" placeholder="How can we help?"></textarea>
+                          </div>
+                          <div class="col-12 mt-4 text-end">
+                              <button type="submit" class="btn btn-hero-search px-5 py-3 w-100">Send Message</button>
+                          </div>
+                      </div>
+                  </form>
+              </div>
+          </div>
+      </div>
+  </div>
+</section>
+
+<footer class="footer-area position-relative">
+  <div class="footer-shape"></div>
+  <div class="container position-relative z-2">
+      <div class="row g-5">
+          <div class="col-lg-4">
+              <a class="navbar-brand text-white mb-4 d-block" href="#">
+                  <i class="bi bi-book-half"></i> Dipika<span style="color: var(--color-lime);">Lib</span>
+              </a>
+              <p class="text-white-50 small mb-4">
+                  The next generation library experience. Merging the timeless value of physical books with the infinite power of digital technology.
+              </p>
+              <div class="social-links d-flex gap-3">
+                  <a href="#" class="social-circle"><i class="bi bi-facebook"></i></a>
+                  <a href="#" class="social-circle"><i class="bi bi-twitter-x"></i></a>
+                  <a href="#" class="social-circle"><i class="bi bi-instagram"></i></a>
+              </div>
+          </div>
+          
+          <div class="col-lg-2 col-md-4">
+              <h6 class="text-white fw-bold mb-4">Quick Links</h6>
+              <ul class="list-unstyled footer-links">
+                  <li><a href="#home">Home</a></li>
+                  <li><a href="#about">About Us</a></li>
+                  <li><a href="#services">Services</a></li>
+                  <li><a href="#stats">Stats</a></li>
+              </ul>
+          </div>
+          
+          <div class="col-lg-2 col-md-4">
+              <h6 class="text-white fw-bold mb-4">Resources</h6>
+              <ul class="list-unstyled footer-links">
+                  <li><a href="#">Digital Catalog</a></li>
+                  <li><a href="#">Research Papers</a></li>
+                  <li><a href="#">Membership</a></li>
+                  <li><a href="#">Events</a></li>
+              </ul>
+          </div>
+
+          <div class="col-lg-4">
+              <h6 class="text-white fw-bold mb-4">Stay Informed</h6>
+              <p class="text-white-50 small mb-3">Subscribe to get the latest book releases and news.</p>
+              <div class="input-group mb-3 newsletter-group">
+                  <input type="text" class="form-control" placeholder="Your Email">
+                  <button class="btn btn-lime-footer" type="button">Join</button>
+              </div>
+          </div>
+      </div>
+      
+      <hr class="footer-divider">
+      
+      <div class="row align-items-center py-4">
+          <div class="col-md-6 text-center text-md-start">
+              <p class="text-white-50 small mb-0">&copy; 2026 Dipika Lib Library System. All Rights Reserved.</p>
+          </div>
+          <div class="col-md-6 text-center text-md-end">
+              <div class="footer-bottom-links text-white-50 small">
+                  <a href="#" class="me-3">Privacy Policy</a>
+                  <a href="#">Terms of Use</a>
+              </div>
+          </div>
+      </div>
+  </div>
+</footer>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+          const swiperHero = new Swiper('.swiper-hero-books', {
+              slidesPerView: 'auto',
+              centeredSlides: true,
+              spaceBetween: 30,
+              loop: true,
+              autoplay: {
+                  delay: 3000,
+                  disableOnInteraction: false,
+              },
+              // Optional: Add pagination if desired
+              // pagination: {
+              //   el: ".swiper-pagination",
+              //   clickable: true,
+              // },
+          });
+      });
+  </script>
+  <script src="{{ url_for('static', filename='index/script.js') }}"></script>
+</body>
+</html>

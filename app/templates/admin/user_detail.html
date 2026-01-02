@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ user.name }}{% endblock %}
+{% block navbar %}
+  {% include "partials/admin_nav.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">User Details</h2>
+    <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary btn-sm">
+      ← Back
+    </a>
+  </div>
+
+  <!-- USER PROFILE CARD -->
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+      <div class="row">
+
+        <!-- Left: Identity -->
+        <div class="col-md-8">
+          <h4 class="fw-bold mb-1">{{ user.name }}</h4>
+          <div class="text-muted mb-2">{{ user.email }}</div>
+
+          <div class="mb-1"><strong>Role:</strong>
+            <span class="badge bg-primary">{{ user.role }}</span>
+          </div>
+
+          {% if user.phone %}
+          <div class="mb-1"><strong>Phone:</strong> {{ user.phone }}</div>
+          {% endif %}
+
+          {% if user.address %}
+          <div class="mb-1"><strong>Address:</strong> {{ user.address }}</div>
+          {% endif %}
+
+          <div class="text-muted mt-2">
+            {% if user.created_at %}
+  Joined on {{ user.created_at.strftime("%d %b %Y") }}
+{% else %}
+  <span class="text-muted">Joined date unavailable</span>
+{% endif %}
+
+          </div>
+        </div>
+
+        <!-- Right: Status -->
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+          {% if user.is_active %}
+            <span class="badge bg-success fs-6">Active</span>
+          {% else %}
+            <span class="badge bg-danger fs-6">Blocked</span>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+
+
+  </div>
+
+  {% endblock %}

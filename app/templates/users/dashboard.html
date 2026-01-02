@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard{% endblock %}
+
+{% block extra_css %}
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+/>
+{% endblock %}
+  
+{% block navbar %}
+{% include "partials/user_nav.html" %}
+{% endblock %}
+{% block content %}
+<div class="container mt-4">
+
+  <!-- Welcome -->
+  <div class="mb-4 animate__animated animate__fadeInDown">
+    <h2 class="fw-bold">Welcome, {{ user.name }}</h2>
+    <p class="text-muted mb-0">
+      Here’s a quick overview of your library activity.
+    </p>
+  </div>
+
+  <!-- Stats cards -->
+  <div class="row g-4">
+
+    <!-- Active Issues -->
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 animate__animated animate__fadeInUp">
+        <div class="card-body text-center">
+          <h6 class="text-uppercase text-muted">Active Issues</h6>
+          <h2 class="fw-bold text-primary">
+            {{ active_issues_count }}
+          </h2>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total Fine -->
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 animate__animated animate__fadeInUp animate__delay-1s">
+        <div class="card-body text-center">
+          <h6 class="text-uppercase text-muted">Outstanding Fine</h6>
+          <h2 class="fw-bold {% if total_fine > 0 %}text-danger{% else %}text-success{% endif %}">
+            ₹{{ "%.2f"|format(total_fine) }}
+          </h2>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nearest Due Date -->
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 animate__animated animate__fadeInUp animate__delay-2s">
+        <div class="card-body text-center">
+          <h6 class="text-uppercase text-muted">Nearest Due Date</h6>
+          <h5 class="fw-bold">
+            {% if nearest_due_date %}
+              {{ nearest_due_date.strftime("%d %b %Y") }}
+            {% else %}
+              <span class="text-muted">No active issues</span>
+            {% endif %}
+          </h5>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Quick actions -->
+  <div class="row mt-5">
+    <div class="col-md-6 mb-3">
+      <a href="{{ url_for('users.my_books') }}"
+         class="btn btn-outline-primary w-100 animate__animated animate__fadeInLeft">
+        View My Books
+      </a>
+    </div>
+    <div class="col-md-6 mb-3">
+      <a href="{{ url_for('books.index') }}"
+         class="btn btn-outline-secondary w-100 animate__animated animate__fadeInRight">
+        Browse Library
+      </a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

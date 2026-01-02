@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}My Books{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">My Books</h2>
+    <a href="{{ url_for('users.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+      ← Back to Dashboard
+    </a>
+  </div>
+
+  {% if issues %}
+
+  <div class="card shadow-sm border-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+
+        <thead class="table-light">
+          <tr>
+            <th>Book</th>
+            <th>Issued On</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th class="text-end">Fine</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for issue in issues %}
+            {% set is_active = issue.returned_at is none %}
+            {% set is_overdue = is_active and issue.due_date < now() %}
+
+            <tr>
+              <!-- Book -->
+              <td>
+                <div class="fw-semibold">{{ issue.book.title }}</div>
+                <div class="text-muted small">{{ issue.book.author }}</div>
+              </td>
+
+              <!-- Issued -->
+              <td>{{ issue.issued_at.strftime("%d %b %Y") }}</td>
+
+              <!-- Due -->
+              <td>
+                <span class="{% if is_overdue %}text-danger fw-semibold{% endif %}">
+                  {{ issue.due_date.strftime("%d %b %Y") }}
+                </span>
+              </td>
+
+              <!-- Status -->
+              <td>
+                {% if issue.returned_at %}
+                  <span class="badge bg-success">Returned</span>
+                {% elif is_overdue %}
+                  <span class="badge bg-danger">Overdue</span>
+                {% else %}
+                  <span class="badge bg-primary">Active</span>
+                {% endif %}
+              </td>
+
+              <!-- Fine -->
+              <td class="text-end">
+                {% if issue.fine and issue.fine > 0 %}
+                  <span class="text-danger fw-semibold">
+                    ₹{{ "%.2f"|format(issue.fine) }}
+                  </span>
+                {% else %}
+                  <span class="text-muted">₹0.00</span>
+                {% endif %}
+              </td>
+
+              <!-- Action -->
+              <td class="text-end">
+                {% if not issue.returned_at %}
+                  <form
+                    method="POST"
+                    action="{{ url_for('users.return_issue', issue_id=issue.id) }}"
+                    class="d-inline"
+                  >
+                    <button
+                      type="submit"
+                      class="btn btn-outline-danger btn-sm"
+                      onclick="return confirm('Return this book?');"
+                    >
+                      Return
+                    </button>
+                  </form>
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+
+      </table>
+    </div>
+  </div>
+
+  {% else %}
+    <div class="alert alert-info">
+      You have not issued any books yet.
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

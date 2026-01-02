@@ -1,0 +1,71 @@
+
+/* --- Page layout --- */
+.page-actions {
+  gap: 12px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+/* Search box */
+.search-box {
+  min-width: 320px;
+  max-width: 640px;
+}
+
+/* Table visuals */
+.table thead th {
+  vertical-align: middle;
+}
+.table tbody tr:hover {
+  transform: translateY(-3px);
+  transition: transform .18s ease;
+  box-shadow: 0 6px 18px rgba(0,0,0,.06);
+}
+
+/* Badges */
+.badge-availability {
+  background: linear-gradient(180deg,#1fa777,#107a46);
+  color: #fff;
+  padding: .35rem .55rem;
+  border-radius: .6rem;
+  font-weight:600;
+  font-size:.95rem;
+}
+
+/* Small stat badges */
+.badge-stat {
+  border-radius: .5rem;
+  padding:.25rem .45rem;
+  font-weight:600;
+}
+
+/* Action buttons */
+.action-btn {
+  min-width:68px;
+}
+
+/* Thumbnail preview small square inside table (hidden by default) */
+.book-thumb {
+  width:48px;
+  height:64px;
+  object-fit:cover;
+  border-radius:4px;
+  box-shadow: 0 6px 16px rgba(0,0,0,.08);
+  display:inline-block;
+}
+
+/* Table row status coloring (outline) */
+.row-overdue { background: linear-gradient(90deg,#fff8f7,#fff); }
+.row-active { background: linear-gradient(90deg,#fffaf9,#fff); }
+
+/* Pagination */
+.pagination {
+  gap: .25rem;
+}
+
+/* Responsive tweaks */
+@media (max-width: 900px) {
+  .search-box { min-width: 200px; max-width: 100%; }
+  .table-responsive { font-size: .95rem; }
+}

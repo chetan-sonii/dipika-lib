@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Library
+{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/books/books.css') }}">
+{% endblock %}
+{% block content %}
+    <div
+        class="container mt-4">
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold mb-0">Browse Library</h2>
+            <span class="text-muted">{{ books|length }}
+                books</span>
+        </div>
+
+        <!-- Filters -->
+        <div class="card mb-3 shadow-sm">
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <input type="text" id="searchInput" class="form-control" placeholder="Search by title or author"></div>
+
+                        <div class="col-md-3">
+                            <select id="categoryFilter" class="form-select">
+                                <option value="">All Categories</option>
+                                {% for category in books | map(attribute='category.name') | unique %}
+                                    <option value="{{ category }}">{{ category }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <select id="availabilityFilter" class="form-select">
+                                <option value="">All</option>
+                                <option value="available">Available</option>
+                                <option value="out">Out of stock</option>
+                            </select>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Books Table -->
+            <div class="card shadow-sm border-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="booksTable">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:60px;">Cover</th>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for book in books %}
+                            <tr
+                            class="book-row"
+                            data-title="{{ book.title }}"
+                            data-author="{{ book.author }}"
+                            data-category="{{ book.category.name }}"
+                            data-availability="{{ 'Available' if book.available_copies > 0 else 'Out of stock' }}"
+                          >
+                          
+                            <!-- Thumbnail -->
+                            <td>
+                              <div class="book-thumb-wrapper">
+                                <img
+                                  src="{{ url_for('static', filename='images/book_default_placeholder.png') }}"
+                                  class="book-thumb"
+                                  alt="Book cover"
+                                />
+                          
+                                <!-- Hover preview -->
+                                <div class="book-preview">
+                                  <strong>{{ book.title }}</strong><br>
+                                  <small class="text-muted">{{ book.author }}</small>
+                                  <hr class="my-1">
+                                  <div>Category: {{ book.category.name }}</div>
+                                  <div>
+                                    Copies available:
+                                    <strong>{{ book.available_copies }}</strong>
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                          
+                            <!-- Title -->
+                            <td class="fw-semibold">{{ book.title }}</td>
+                          
+                            <!-- Author -->
+                            <td>{{ book.author }}</td>
+                          
+                            <!-- Category -->
+                            <td>
+                              <span class="badge bg-secondary">{{ book.category.name }}</span>
+                            </td>
+                          
+                            <!-- Status -->
+                            <td>
+                              {% if book.available_copies > 0 %}
+                                <span class="badge bg-success">Available</span>
+                              {% else %}
+                                <span class="badge bg-danger">Out of stock</span>
+                              {% endif %}
+                            </td>
+                          
+                            <!-- Action -->
+                            <td class="text-end">
+                              <a href="{{ url_for('books.detail', book_id=book.id) }}"
+                                 class="btn btn-outline-primary btn-sm">
+                                View
+                              </a>
+                            </td>
+                          
+                          </tr>
+                          
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    {% endblock %}
+
+    {% block extra_js %}
+        <script>
+            const searchInput = document.getElementById("searchInput");
+            const categoryFilter = document.getElementById("categoryFilter");
+            const availabilityFilter = document.getElementById("availabilityFilter");
+            const rows = document.querySelectorAll("#booksTable tbody tr");
+
+            function applyFilters() {
+                const search = searchInput.value.toLowerCase();
+                const category = categoryFilter.value;
+                const availability = availabilityFilter.value;
+
+                rows.forEach(row => {
+                    const title = row.dataset.title;
+                    const author = row.dataset.author;
+                    const rowCategory = row.dataset.category;
+                    const rowAvailability = row.dataset.availability;
+
+                    const matchesSearch = title.includes(search) || author.includes(search);
+
+                    const matchesCategory = ! category || rowCategory === category;
+
+                    const matchesAvailability = ! availability || rowAvailability === availability;
+
+                    row.style.display = matchesSearch && matchesCategory && matchesAvailability ? "" : "none";
+                });
+            }
+
+            searchInput.addEventListener("input", applyFilters);
+            categoryFilter.addEventListener("change", applyFilters);
+            availabilityFilter.addEventListener("change", applyFilters);
+        </script>
+    {% endblock %}

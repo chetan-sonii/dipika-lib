@@ -1,0 +1,182 @@
+{# templates/admin/books.html #}
+{% extends "base.html" %}
+{% block title %}Books{% endblock %}
+
+{% block navbar %}
+  {% include "partials/admin_nav.html" %}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/books.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <!-- Header + Controls -->
+  <div class="d-flex justify-content-between align-items-center mb-3 gap-3 flex-wrap">
+    <div>
+      <h2 class="fw-bold mb-0">Books</h2>
+      <div class="text-muted small">Manage catalog and availability</div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <div class="input-group input-group-sm me-2" style="min-width:260px;">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input id="bookSearch" type="search" class="form-control" placeholder="Search by title, author, ISBN">
+      </div>
+
+      <select id="categoryFilter" class="form-select form-select-sm me-2" style="width:220px;">
+        <option value="">All categories</option>
+        {% for book, total_issues, active_issues in books %}
+  <option value="{{ book.category.name }}">{{ book.category.name }}</option>
+{% endfor %}
+
+        
+      </select>
+
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm me-2">
+        ← Dashboard
+      </a>
+      <a href="{{ url_for('admin.books_create') }}" class="btn btn-primary btn-sm">
+        + Add Book
+      </a>
+    </div>
+  </div>
+
+  <!-- Card / Table -->
+  <div class="card shadow-sm border-0">
+    <div class="table-responsive">
+      <table id="booksTable" class="table align-middle mb-0 table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>Book</th>
+            <th>Author</th>
+            <th>ISBN</th>
+            <th>Category</th>
+            <th class="text-center">Available</th>
+            <th class="text-center">Issued</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+        {% for book, total_issues, active_issues in books %}
+          <tr data-title="{{ book.title|e }}"
+              data-author="{{ book.author|e }}"
+              data-isbn="{{ book.isbn|e }}"
+              data-category="{{ book.category.name|e }}"
+              data-total="{{ book.total_copies }}"
+              data-available="{{ book.available_copies }}"
+              data-issues="{{ total_issues or 0 }}"
+              data-active-issues="{{ active_issues or 0 }}"
+              data-thumbnail="{{ book.thumbnail_url }}">
+            <td>
+              <div class="d-flex align-items-center gap-3">
+                <img src="{{ book.thumbnail_url }}" class="book-thumb rounded" alt="thumb">
+                <div>
+                  <div class="fw-semibold">{{ book.title }}</div>
+                  <div class="text-muted small">{{ book.category.name }}</div>
+                </div>
+              </div>
+            </td>
+
+            <td>{{ book.author }}</td>
+            <td class="text-muted">{{ book.isbn }}</td>
+            <td>{{ book.category.name }}</td>
+
+            <td class="text-center">
+              {% set pct = (book.available_copies / (book.total_copies if book.total_copies else 1)) * 100 %}
+              {% if book.available_copies == 0 %}
+                <span class="badge bg-danger">0 / {{ book.total_copies }}</span>
+              {% elif pct < 25 %}
+                <span class="badge bg-warning text-dark">{{ book.available_copies }} / {{ book.total_copies }}</span>
+              {% else %}
+                <span class="badge bg-success">{{ book.available_copies }} / {{ book.total_copies }}</span>
+              {% endif %}
+            </td>
+
+            <td class="text-center">
+              {% if active_issues|int > 0 %}
+                <span class="badge bg-danger">{{ active_issues }}</span>
+              {% else %}
+                <span class="badge bg-secondary">0</span>
+              {% endif %}
+            </td>
+
+            <td class="text-end">
+              <div class="d-flex justify-content-end gap-2">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary btn-preview"
+                  data-bs-toggle="modal"
+                  data-bs-target="#bookPreviewModal"
+                >
+                  Preview
+                </button>
+
+                {# Edit disabled when there are active issues #}
+                {% if active_issues|int > 0 %}
+                  <a href="{{ url_for('admin.book_edit', book_id=book.id) }}"
+                     class="btn btn-sm btn-outline-primary disabled"
+                     data-bs-toggle="tooltip" data-bs-placement="top"
+                     title="Cannot edit while book has active issues">
+                    Edit
+                  </a>
+                {% else %}
+                  <a href="{{ url_for('admin.book_edit', book_id=book.id) }}"
+                     class="btn btn-sm btn-outline-primary">
+                    Edit
+                  </a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+{# Preview modal (Bootstrap 5) #}
+<div class="modal fade" id="bookPreviewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="bookPreviewTitle">Book preview</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-md-4 text-center">
+            <img id="bookPreviewThumb" src="{{ url_for('static', filename='img/book-placeholder.png') }}" class="img-fluid rounded mb-3" alt="thumb">
+            <div class="small text-muted" id="bookPreviewISBN"></div>
+          </div>
+
+          <div class="col-md-8">
+            <h4 id="bookPreviewTitleText"></h4>
+            <p class="mb-1"><strong>Author:</strong> <span id="bookPreviewAuthor"></span></p>
+            <p class="mb-1"><strong>Category:</strong> <span id="bookPreviewCategory"></span></p>
+            <p class="mb-1"><strong>Availability:</strong> <span id="bookPreviewAvailability"></span></p>
+            <p class="mb-1"><strong>Total issues:</strong> <span id="bookPreviewIssues"></span></p>
+            <hr>
+            <div class="text-muted small">Use the Edit button to modify book details (if allowed).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <a id="bookPreviewEditBtn" href="#" class="btn btn-primary btn-sm">Edit</a>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/books.js') }}"></script>
+{% endblock %}

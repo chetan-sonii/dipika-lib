@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block navbar %}
+  {% include "partials/admin_nav.html" %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --glass-bg: rgba(255, 255, 255, 0.9);
+        --sidebar-width: 260px;
+    }
+    body { background-color: #f4f7f6; font-family: 'Inter', sans-serif; }
+    .stat-card {
+        border-radius: 16px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    }
+    .icon-shape {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+    }
+    .table-card { border-radius: 16px; border: none; }
+    .badge-soft-danger { background: #fee2e2; color: #dc2626; }
+    .badge-soft-success { background: #dcfce7; color: #16a34a; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-lg-5">
+    
+    <div class="d-md-flex align-items-center justify-content-between mb-4 animate__animated animate__fadeIn">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Library Insights</h2>
+            <p class="text-secondary">Welcome back, Admin. Here is what's happening today.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-white border shadow-sm rounded-pill px-3">
+                <i class="bi bi-download me-2"></i>Export Report
+            </button>
+            <button class="btn btn-primary rounded-pill px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#issueBookModal">
+                <i class="bi bi-plus-lg me-2"></i>New Issue
+            </button>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-xl-3 animate__animated animate__zoomIn" style="animation-delay: 0.1s;">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <span class="text-muted small fw-semibold uppercase">Total Members</span>
+                            <h2 class="fw-bold mb-0 mt-1">{{ stats.total_users }}</h2>
+                        </div>
+                        <div class="icon-shape bg-primary-subtle text-primary">
+                            <i class="bi bi-people-fill fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3 animate__animated animate__zoomIn" style="animation-delay: 0.2s;">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <span class="text-muted small fw-semibold">Currently Borrowed</span>
+                            <h2 class="fw-bold mb-0 mt-1 text-primary">{{ stats.active_issues }}</h2>
+                        </div>
+                        <div class="icon-shape bg-info-subtle text-info">
+                            <i class="bi bi-journal-check fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3 animate__animated animate__zoomIn" style="animation-delay: 0.3s;">
+            <div class="card stat-card shadow-sm h-100 border-start border-danger border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <span class="text-muted small fw-semibold">Overdue Items</span>
+                            <h2 class="fw-bold mb-0 mt-1 text-danger">{{ stats.overdue_issues }}</h2>
+                        </div>
+                        <div class="icon-shape bg-danger-subtle text-danger">
+                            <i class="bi bi-exclamation-triangle fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3 animate__animated animate__zoomIn" style="animation-delay: 0.4s;">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <span class="text-muted small fw-semibold">Revenue (Fines)</span>
+                            <h2 class="fw-bold mb-0 mt-1 text-success">₹{{ "%.2f"|format(stats.total_fine) }}</h2>
+                        </div>
+                        <div class="icon-shape bg-success-subtle text-success">
+                            <i class="bi bi-currency-rupee fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8 animate__animated animate__fadeInUp">
+            <div class="card table-card shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">Recent Activity</h5>
+                    <a href="#" class="btn btn-sm btn-light">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4">Member</th>
+                                    <th>Book</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for issue in recent_issues %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-dark">{{ issue.user.name }}</div>
+                                        <div class="small text-muted">{{ issue.user.email }}</div>
+                                    </td>
+                                    <td>{{ issue.book.title }}</td>
+                                    <td>{{ issue.due_date.strftime('%d %b %Y') }}</td>
+                                    <td>
+                                        {% if issue.returned_at %}
+                                        <span class="badge badge-soft-success rounded-pill px-3">Returned</span>
+                                        {% elif issue.calculate_fine() > 0 %}
+                                        <span class="badge badge-soft-danger rounded-pill px-3">Overdue</span>
+                                        {% else %}
+                                        <span class="badge bg-light text-dark rounded-pill px-3 border">Issued</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <button class="btn btn-sm btn-outline-primary rounded-circle"><i class="bi bi-eye"></i></button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 animate__animated animate__fadeInRight">
+            <div class="card table-card shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">System Controls</h5>
+                    <div class="list-group list-group-flush">
+                        <a href="#" class="list-group-item list-group-item-action border-0 px-0 d-flex align-items-center">
+                            <div class="icon-shape bg-secondary-subtle text-secondary me-3"><i class="bi bi-gear"></i></div>
+                            <div>
+                                <div class="fw-bold">Library Settings</div>
+                                <div class="small text-muted">Modify loan days & fine rates</div>
+                            </div>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action border-0 px-0 d-flex align-items-center mt-2">
+                            <div class="icon-shape bg-warning-subtle text-warning me-3"><i class="bi bi-book"></i></div>
+                            <div>
+                                <div class="fw-bold">Inventory Check</div>
+                                <div class="small text-muted">Update book stock levels</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
