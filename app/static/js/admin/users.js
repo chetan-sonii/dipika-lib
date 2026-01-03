@@ -50,8 +50,8 @@ document.addEventListener("DOMContentLoaded", () => {
         method: "POST",
         headers: {
           "Accept": "application/json",
-          "X-CSRFToken": document
-            .querySelector("meta[name='csrf-token']")?.content
+//          "X-CSRFToken": document
+//            .querySelector("meta[name='csrf-token']")?.content
         }
       });
   

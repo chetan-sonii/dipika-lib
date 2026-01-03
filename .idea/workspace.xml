@@ -4,32 +4,14 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="72eb1270-727b-4937-952c-9ad5fb807416" name="Changes" comment="making Admin Dashboard">
-      <change afterPath="$PROJECT_DIR$/app/main/routes.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/utils/admin_stats.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/flask_command.txt" afterDir="false" />
+    <list default="true" id="72eb1270-727b-4937-952c-9ad5fb807416" name="Changes" comment="finishing users page">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/admin/routes.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/admin/routes.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/auth/routes.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/auth/routes.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/books/routes.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/books/routes.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/static/css/admin/books.css" beforeDir="false" afterPath="$PROJECT_DIR$/app/static/css/admin/books.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/static/js/books.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/admin/books.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/admin/books.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/admin/dashboard.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/admin/dashboard.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/admin/issues.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/admin/issues.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/admin/settings.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/admin/settings.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/admin/user_detail.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/admin/user_detail.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/admin/users.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/admin/users.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/static/js/admin/dashboard.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/static/js/admin/dashboard.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/static/js/admin/users.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/static/js/admin/users.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/static/js/users/browse_books.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/static/js/users/browse_books.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/templates/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/base.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/main/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/main/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/partials/admin_nav.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/partials/admin_nav.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/users/dashboard.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/users/dashboard.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/users/my_books.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/users/my_books.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/users/settings.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/users/routes.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/users/routes.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/utils/admin_user_queries.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/test.py" beforeDir="false" afterPath="$PROJECT_DIR$/test.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -201,12 +183,21 @@
       <option name="project" value="LOCAL" />
       <updated>1767384707772</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="finishing users page">
+      <option name="closed" value="true" />
+      <created>1767445626502</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1767445626502</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Initial Commit" />
     <MESSAGE value="making Admin Dashboard" />
-    <option name="LAST_COMMIT_MESSAGE" value="making Admin Dashboard" />
+    <MESSAGE value="finishing users page" />
+    <option name="LAST_COMMIT_MESSAGE" value="finishing users page" />
   </component>
 </project>

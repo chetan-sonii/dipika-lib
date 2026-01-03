@@ -7,8 +7,8 @@
     // -----------------------
     async function apiRequest(method, url, data = null) {
       const headers = { "Accept": "application/json" };
-      const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
-      if (csrf) headers["X-CSRFToken"] = csrf;
+//      const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+//      if (csrf) headers["X-CSRFToken"] = csrf;
   
       const opts = { method, headers, credentials: "same-origin" };
       if (data) {

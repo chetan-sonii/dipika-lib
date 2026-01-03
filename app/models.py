@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
-from sqlalchemy import Enum
+from sqlalchemy import Enum,text
 from sqlalchemy.sql import func
 
 from app.extensions import db, login_manager
@@ -71,6 +71,11 @@ class Category(db.Model):
 # Book model
 # --------------------------------------------------
 
+# ---------- Book model (updated) ----------
+# --------------------------------------------------
+# Book model
+# --------------------------------------------------
+
 class Book(db.Model):
     __tablename__ = "books"
 
@@ -87,30 +92,47 @@ class Book(db.Model):
 
     issues = db.relationship("Issue", back_populates="book", lazy="dynamic")
 
+    # 🔹 NEW FIELD: filename only
+    cover = db.Column(
+        db.String(150),
+        nullable=False,
+        default="book_placeholder.png"
+    )
+
     def is_available(self):
         return self.available_copies > 0
 
     def __repr__(self):
         return f"<Book {self.title} ({self.available_copies}/{self.total_copies})>"
 
+    # ----------------------------
+    # Thumbnail / cover handling
+    # ----------------------------
     @property
     def thumbnail_url(self):
         """
-        Prefer an uploaded file at static/images/books/{id}.{ext}.
-        Fallback to placeholder.
+        Always returns a valid image URL.
+        Uses:
+        static/images/uploads/books/thumbs/<cover>
         """
-        # directory where uploaded files are saved
-        allowed_exts = ("jpg", "jpeg", "png", "webp")
-        static_folder = current_app.static_folder  # e.g. /.../static
-        images_dir = os.path.join(static_folder, "images", "books")
+        base_path = "images/uploads/books/thumbs"
+        filename = self.cover or "book_placeholder.png"
 
-        for ext in allowed_exts:
-            fname = f"{self.id}.{ext}"
-            if os.path.exists(os.path.join(images_dir, fname)):
-                return url_for("static", filename=f"images/books/{fname}")
+        abs_path = os.path.join(
+            current_app.static_folder,
+            base_path,
+            filename
+        )
 
-        # fallback placeholder
-        return url_for("static", filename=r"images/uploads/books/thumbs/book_placeholder.png")
+        # if file does not exist → fallback
+        if not os.path.exists(abs_path):
+            filename = "book_placeholder.png"
+
+        return url_for(
+            "static",
+            filename=f"{base_path}/{filename}"
+        )
+
 
 
 # --------------------------------------------------
