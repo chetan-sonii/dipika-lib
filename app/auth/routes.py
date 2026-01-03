@@ -72,7 +72,7 @@ def register():
             password_hash=hashed,
             phone=form.phone.data.strip() if form.phone.data else None,
             address=form.address.data.strip() if form.address.data else None,
-            role="member"  # default role for registrations
+            role="member"
         )
 
         db.session.add(user)

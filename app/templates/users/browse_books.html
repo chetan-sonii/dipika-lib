@@ -1,0 +1,155 @@
+{# templates/users/browse_books.html #}
+{% extends "base.html" %}
+{% block title %}Browse Library{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/users/browse_books.css') }}">
+{% endblock %}
+
+{% block navbar %}
+{% include "partials/user_nav.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+
+    <!-- Filters column -->
+    <aside class="col-12 col-lg-3">
+      <div class="card p-3">
+        <h6 class="mb-2">Search</h6>
+        <form id="searchForm" class="mb-3" onsubmit="return false;">
+          <input id="searchInput" name="q" class="form-control" placeholder="Search title, author, isbn" value="{{ q }}">
+        </form>
+
+        <h6 class="mb-2 mt-3">Category</h6>
+        <div class="mb-2">
+          <select id="categorySelect" class="form-select">
+            <option value="">All categories</option>
+            {% for c in categories %}
+              <option value="{{ c.id }}" {% if selected_category and selected_category|int == c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <h6 class="mb-2 mt-3">Sort</h6>
+        <select id="sortSelect" class="form-select mb-3">
+          <option value="title" {% if sort == 'title' %}selected{% endif %}>Title (A → Z)</option>
+          <option value="available" {% if sort == 'available' %}selected{% endif %}>Most available</option>
+          <option value="new" {% if sort == 'new' %}selected{% endif %}>Newest</option>
+        </select>
+
+        <div class="d-grid">
+          <button id="applyFiltersBtn" class="btn btn-primary btn-sm">Apply</button>
+        </div>
+
+        <div class="mt-4">
+          <small class="text-muted">Showing {{ books|length }} of {{ total }} books</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Books grid -->
+    <main class="col-12 col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Library</h5>
+        <div>
+          <select id="perPageSelect" class="form-select form-select-sm" style="width:110px;display:inline-block;">
+            <option value="8" {% if per_page == 8 %}selected{% endif %}>8 / page</option>
+            <option value="12" {% if per_page == 12 %}selected{% endif %}>12 / page</option>
+            <option value="24" {% if per_page == 24 %}selected{% endif %}>24 / page</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="booksGrid" class="row g-3">
+        {% for book in books %}
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="card book-card h-100" data-book-id="{{ book.id }}">
+            <img src="{{ book.thumbnail_url }}" alt="" class="card-img-top book-thumb">
+            <div class="card-body p-2 d-flex flex-column">
+              <h6 class="card-title mb-1 book-title">{{ book.title }}</h6>
+              <p class="small text-muted mb-2">{{ book.author }}</p>
+              <div class="mt-auto d-flex justify-content-between align-items-center">
+                <div>
+                  {% if book.available_copies > 0 %}
+                    <span class="badge bg-success">Available ({{ book.available_copies }})</span>
+                  {% else %}
+                    <span class="badge bg-secondary">Unavailable</span>
+                  {% endif %}
+                </div>
+                <div>
+                  <button class="btn btn-sm btn-outline-primary btn-view" data-id="{{ book.id }}">View</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Pagination -->
+      <nav class="mt-4" aria-label="Books pagination">
+        <ul class="pagination">
+          {% set prev_page = page-1 %}
+          <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+            <a class="page-link" href="?page={{ prev_page }}&q={{ q }}&category={{ selected_category }}&sort={{ sort }}&per_page={{ per_page }}">Previous</a>
+          </li>
+          {% for p in range(1, total_pages+1) %}
+            {% if total_pages <= 8 %}
+              <li class="page-item {% if p == page %}active{% endif %}">
+                <a class="page-link" href="?page={{ p }}&q={{ q }}&category={{ selected_category }}&sort={{ sort }}&per_page={{ per_page }}">{{ p }}</a>
+              </li>
+            {% else %}
+              {# show condensed pagination: 1 ... p-1 p p+1 ... last (simple approach) #}
+              {% if p == 1 or p == total_pages or (p >= page-2 and p <= page+2) %}
+                <li class="page-item {% if p == page %}active{% endif %}">
+                  <a class="page-link" href="?page={{ p }}&q={{ q }}&category={{ selected_category }}&sort={{ sort }}&per_page={{ per_page }}">{{ p }}</a>
+                </li>
+              {% elif p == 2 and page > 4 %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+              {% elif p == total_pages-1 and page < total_pages-3 %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {% set next_page = page+1 %}
+          <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+            <a class="page-link" href="?page={{ next_page }}&q={{ q }}&category={{ selected_category }}&sort={{ sort }}&per_page={{ per_page }}">Next</a>
+          </li>
+        </ul>
+      </nav>
+    </main>
+  </div>
+</div>
+
+<!-- Book detail modal -->
+<div class="modal fade" id="bookModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="bookModalTitle">Book</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body d-flex gap-3">
+        <img id="bookModalThumb" src="" alt="" style="width:160px;height:220px;object-fit:cover;border-radius:6px;border:1px solid #eee;">
+        <div class="flex-grow-1">
+          <h6 id="bookModalAuthor" class="text-muted mb-1"></h6>
+          <p id="bookModalCategory" class="small text-muted mb-3"></p>
+          <p id="bookModalIsbn" class="small text-muted mb-2"></p>
+          <div id="bookModalAvailability" class="mb-3"></div>
+          <div class="d-flex gap-2">
+            <button id="checkoutBtn" class="btn btn-primary">Checkout</button>
+            <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+          </div>
+          <div id="bookModalMsg" class="mt-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/users/browse_books.js') }}"></script>
+{% endblock %}
+{% endblock %}

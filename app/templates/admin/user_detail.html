@@ -1,65 +1,171 @@
 {% extends "base.html" %}
-{% block title %}{{ user.name }}{% endblock %}
+{% block title %}{{ user.name }} – User Details{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/user_details.css') }}">
+{% endblock %}
 {% block navbar %}
   {% include "partials/admin_nav.html" %}
 {% endblock %}
 
 {% block content %}
-<div class="container mt-4">
+<div class="container-fluid px-4 py-4 admin-user-detail">
 
-  <!-- Header -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold mb-0">User Details</h2>
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4 animate__animated animate__fadeInDown">
+    <div>
+      <h2 class="fw-bold mb-1">User Profile</h2>
+      <p class="text-muted mb-0">Detailed account information and activity</p>
+    </div>
     <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary btn-sm">
-      ← Back
+      ← Back to Users
     </a>
   </div>
 
-  <!-- USER PROFILE CARD -->
-  <div class="card shadow-sm border-0 mb-4">
+  <!-- PROFILE CARD -->
+  <div class="card border-0 shadow-sm mb-4 animate__animated animate__fadeInUp">
     <div class="card-body">
-      <div class="row">
+      <div class="row align-items-center">
 
-        <!-- Left: Identity -->
-        <div class="col-md-8">
+        <!-- AVATAR -->
+        <div class="col-md-2 text-center">
+          <div class="user-avatar-wrapper mb-2">
+            {% if user.avatar %}
+              <div class="user-avatar-circle">
+                <img
+                  src="{{ url_for('static', filename='images/uploads/avatars/' ~ user.avatar) }}"
+                  alt="{{ user.name }}"
+                  class="user-avatar-img"
+                  onerror="this.parentElement.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';">
+              </div>
+              <div class="user-avatar-fallback" style="display:none;">
+                {{ user.name[0]|upper }}
+              </div>
+            {% else %}
+              <div class="user-avatar-fallback">
+                {{ user.name[0]|upper }}
+              </div>
+            {% endif %}
+          </div>
+          
+          
+          <span class="badge role-badge {{ 'role-admin' if user.role == 'admin' else 'role-member' }}">
+            {{ user.role|capitalize }}
+          </span>
+        </div>
+
+        <!-- BASIC INFO -->
+        <div class="col-md-7">
           <h4 class="fw-bold mb-1">{{ user.name }}</h4>
           <div class="text-muted mb-2">{{ user.email }}</div>
 
-          <div class="mb-1"><strong>Role:</strong>
-            <span class="badge bg-primary">{{ user.role }}</span>
-          </div>
-
           {% if user.phone %}
-          <div class="mb-1"><strong>Phone:</strong> {{ user.phone }}</div>
+          <div class="mb-1">
+            <strong>Phone:</strong> {{ user.phone }}
+          </div>
           {% endif %}
 
           {% if user.address %}
-          <div class="mb-1"><strong>Address:</strong> {{ user.address }}</div>
+          <div class="mb-1">
+            <strong>Address:</strong> {{ user.address }}
+          </div>
           {% endif %}
 
-          <div class="text-muted mt-2">
+          <div class="text-muted mt-2 small">
+            Joined on
             {% if user.created_at %}
-  Joined on {{ user.created_at.strftime("%d %b %Y") }}
-{% else %}
-  <span class="text-muted">Joined date unavailable</span>
-{% endif %}
-
+              {{ user.created_at.strftime("%d %b %Y") }}
+            {% else %}
+              Unknown
+            {% endif %}
           </div>
         </div>
 
-        <!-- Right: Status -->
-        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <!-- STATUS -->
+        <div class="col-md-3 text-md-end mt-3 mt-md-0">
           {% if user.is_active %}
-            <span class="badge bg-success fs-6">Active</span>
+            <span class="badge status-active fs-6 px-3 py-2">Active</span>
           {% else %}
-            <span class="badge bg-danger fs-6">Blocked</span>
+            <span class="badge status-blocked fs-6 px-3 py-2">Blocked</span>
           {% endif %}
         </div>
 
       </div>
     </div>
-
-
   </div>
 
-  {% endblock %}
+  <!-- STATS -->
+  <div class="row g-4 mb-4 animate__animated animate__fadeInUp">
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div class="stat-label">Total Issues</div>
+        <div class="stat-value">{{ summary["total"] }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div class="stat-label">Active Issues</div>
+        <div class="stat-value text-warning">{{ summary["active"] }}</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div class="stat-label">Total Fine</div>
+        <div class="stat-value text-success">₹{{ summary["fine"] }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ISSUE HISTORY -->
+  <div class="card border-0 shadow-sm animate__animated animate__fadeInUp">
+    <div class="card-header bg-transparent border-0">
+      <h5 class="fw-bold mb-0">Issue History</h5>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Book</th>
+            <th>Issued</th>
+            <th>Due</th>
+            <th>Status</th>
+            <th>Fine</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for issue in issues %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ issue.book.title }}</div>
+              <div class="text-muted small">{{ issue.book.author }}</div>
+            </td>
+            <td>{{ issue.issued_at.strftime("%d %b %Y") }}</td>
+            <td>{{ issue.due_date.strftime("%d %b %Y") }}</td>
+            <td>
+              {% if issue.returned_at %}
+                <span class="badge status-active">Returned</span>
+              {% else %}
+                <span class="badge status-warning">On Loan</span>
+              {% endif %}
+            </td>
+            <td>₹{{ issue.fine }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4">
+              No issue records found.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+{% block js_extra %}
+<script src="{{ url_for('static', filename='js/admin/user_details.js') }}"></script>
+{% endblock %}
+{% endblock %}

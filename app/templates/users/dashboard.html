@@ -1,88 +1,200 @@
+{# templates/users/dashboard.html #}
 {% extends "base.html" %}
-
-{% block title %}User Dashboard{% endblock %}
+{% block title %}Dashboard — {{ current_user.name }}{% endblock %}
 
 {% block extra_css %}
-<link
-  rel="stylesheet"
-  href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
-/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/users/dashboard.css') }}">
 {% endblock %}
-  
+
 {% block navbar %}
 {% include "partials/user_nav.html" %}
 {% endblock %}
+
 {% block content %}
-<div class="container mt-4">
+<div class="container py-4">
+  <div class="row gx-4">
 
-  <!-- Welcome -->
-  <div class="mb-4 animate__animated animate__fadeInDown">
-    <h2 class="fw-bold">Welcome, {{ user.name }}</h2>
-    <p class="text-muted mb-0">
-      Here’s a quick overview of your library activity.
-    </p>
-  </div>
-
-  <!-- Stats cards -->
-  <div class="row g-4">
-
-    <!-- Active Issues -->
-    <div class="col-md-4">
-      <div class="card shadow-sm border-0 animate__animated animate__fadeInUp">
+    <!-- LEFT column: profile (compact) -->
+    <aside class="col-12 col-md-4 col-lg-3 mb-4">
+      <div class="card profile-card">
         <div class="card-body text-center">
-          <h6 class="text-uppercase text-muted">Active Issues</h6>
-          <h2 class="fw-bold text-primary">
-            {{ active_issues_count }}
-          </h2>
+          <img id="profileAvatar" src="{{ url_for('static', filename='images/uploads/avatars/' + (current_user.avatar or 'default.png')) }}" class="avatar" alt="avatar">
+          <h5 class="mt-2 mb-0">{{ current_user.name }}</h5>
+          <small class="text-muted d-block mb-2">{{ current_user.email }}</small>
+
+          <div class="text-start info-list">
+            <div><span class="label">Phone:</span> <span class="value">{{ current_user.phone or '-' }}</span></div>
+            <div><span class="label">Address:</span> <span class="value">{{ current_user.address or '-' }}</span></div>
+            <div><span class="label">Joined:</span> <span class="value">{{ current_user.created_at.strftime('%d %b %Y') }}</span></div>
+          </div>
+
+          <button class="btn btn-outline-primary btn-sm mt-3 w-100" id="openEditProfile">Edit profile</button>
         </div>
       </div>
-    </div>
 
-    <!-- Total Fine -->
-    <div class="col-md-4">
-      <div class="card shadow-sm border-0 animate__animated animate__fadeInUp animate__delay-1s">
-        <div class="card-body text-center">
-          <h6 class="text-uppercase text-muted">Outstanding Fine</h6>
-          <h2 class="fw-bold {% if total_fine > 0 %}text-danger{% else %}text-success{% endif %}">
-            ₹{{ "%.2f"|format(total_fine) }}
-          </h2>
+      <div class="card mt-3 stats-card">
+        <div class="card-body">
+          <div class="row text-center">
+            <div class="col-6 col-md-6 mb-3">
+              <div class="stat-label">Total</div>
+              <div class="stat-value">{{ total_issues or 0 }}</div>
+            </div>
+            <div class="col-6 col-md-6 mb-3">
+              <div class="stat-label">Active</div>
+              <div class="stat-value">{{ active_issues or 0 }}</div>
+            </div>
+            <div class="col-6 col-md-6 mb-3">
+              <div class="stat-label">Due soon</div>
+              <div class="stat-value">{{ (upcoming | selectattr('returned_at','equalto',None) | list | length) }}</div>
+            </div>
+            <div class="col-6 col-md-6 mb-3">
+              <div class="stat-label">Fine</div>
+              <div class="stat-value">₹{{ total_fine }}</div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Nearest Due Date -->
-    <div class="col-md-4">
-      <div class="card shadow-sm border-0 animate__animated animate__fadeInUp animate__delay-2s">
-        <div class="card-body text-center">
-          <h6 class="text-uppercase text-muted">Nearest Due Date</h6>
-          <h5 class="fw-bold">
-            {% if nearest_due_date %}
-              {{ nearest_due_date.strftime("%d %b %Y") }}
+    </aside>
+
+    <!-- MAIN column -->
+    <main class="col-12 col-md-8 col-lg-9">
+
+      <!-- ACTION STRIP -->
+      <div id="actionStrip" class="mb-3"></div>
+
+      <!-- Overview card -->
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h4 class="mb-1">Overview</h4>
+              <p class="text-muted mb-0">Account snapshot and upcoming returns</p>
+            </div>
+
+            <div>
+              <a href="{{ url_for('users.dashboard') }}" class="btn btn-outline-primary btn-sm">Open My Books</a>
+            </div>
+          </div>
+
+          <!-- Upcoming returns table -->
+          <div class="mt-4">
+            <h6 class="mb-3">Upcoming returns</h6>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th>Book</th>
+                    <th>Issued</th>
+                    <th>Due</th>
+                    <th>Days left</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for it in upcoming %}
+                    {% set days_left = (it.due_date.date() - now.date()).days %}
+                    <tr id="issue-{{ it.id }}">
+                      <td class="book-title">{{ it.book.title }}</td>
+                      <td>{{ it.issued_at.strftime('%d %b %Y') }}</td>
+                      <td>{{ it.due_date.strftime('%d %b %Y') }}</td>
+                      <td>
+                        {% if it.due_date < now %}
+                          <span class="text-danger">Overdue by {{ (now.date() - it.due_date.date()).days }}d</span>
+                        {% elif days_left <= 2 %}
+                          <span class="text-warning">Due in {{ days_left }}d</span>
+                        {% else %}
+                          <span class="text-muted">{{ days_left }}d</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-end">
+                        {% if it.is_active() %}
+                          <button class="btn btn-sm btn-outline-secondary me-1" data-action="renew" data-id="{{ it.id }}">Renew</button>
+                          <button class="btn btn-sm btn-danger" data-action="return" data-id="{{ it.id }}">Return</button>
+                        {% else %}
+                          <span class="text-muted">Returned</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% else %}
+                    <tr><td colspan="5" class="text-muted">No active loans</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <!-- Recent activity -->
+          <h6 class="mb-3">Recent activity</h6>
+          <ul class="list-unstyled small">
+            {% for r in recent %}
+              <li class="mb-2">
+                <strong>{{ r.book.title }}</strong>
+                <span class="text-muted">— Issued {{ r.issued_at.strftime('%d %b') }}{% if r.returned_at %}, Returned {{ r.returned_at.strftime('%d %b') }}{% endif %}</span>
+              </li>
             {% else %}
-              <span class="text-muted">No active issues</span>
-            {% endif %}
-          </h5>
+              <li class="text-muted">No recent activity</li>
+            {% endfor %}
+          </ul>
+
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Edit profile modal: single form (includes avatar) -->
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <form id="editProfileForm" class="modal-content" enctype="multipart/form-data">
+      <div class="modal-header">
+        <h5 class="modal-title">Edit profile</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Full name</label>
+          <input name="name" class="form-control" value="{{ current_user.name }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Phone</label>
+          <input name="phone" class="form-control" value="{{ current_user.phone or '' }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Address</label>
+          <textarea name="address" class="form-control">{{ current_user.address or '' }}</textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Avatar (jpg/png/webp)</label>
+          <input type="file" name="avatar" accept=".jpg,.jpeg,.png,.webp" class="form-control">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirm modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body">
+        <div id="confirmText" class="mb-3">Proceed?</div>
+        <div class="d-flex justify-content-end gap-2">
+          <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button id="confirmOk" class="btn btn-primary btn-sm">Yes</button>
         </div>
       </div>
     </div>
-
   </div>
-
-  <!-- Quick actions -->
-  <div class="row mt-5">
-    <div class="col-md-6 mb-3">
-      <a href="{{ url_for('users.my_books') }}"
-         class="btn btn-outline-primary w-100 animate__animated animate__fadeInLeft">
-        View My Books
-      </a>
-    </div>
-    <div class="col-md-6 mb-3">
-      <a href="{{ url_for('books.index') }}"
-         class="btn btn-outline-secondary w-100 animate__animated animate__fadeInRight">
-        Browse Library
-      </a>
-    </div>
-  </div>
-
 </div>
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/users/dashboard.js') }}"></script>
+{% endblock %}
 {% endblock %}

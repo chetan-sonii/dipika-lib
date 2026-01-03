@@ -1,0 +1,28 @@
+/* static/css/admin/settings.css */
+
+.admin-settings {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  
+  /* cards */
+  .card { border-radius: 12px; }
+  .card-body { padding: 1.25rem; }
+  
+  /* form labels and small helper text */
+  .form-text { color: #6c757d; font-size: .85rem; }
+  
+  /* right column summary */
+  #summaryMaxBooks, #summaryLoanDays, #summaryGraceDays, #summaryFine {
+    color: #212529;
+    font-weight: 600;
+  }
+  
+  /* buttons spacing */
+  #resetDefaultsBtn { margin-right: .5rem; }
+  
+  /* responsive */
+  @media (max-width: 992px) {
+    .admin-settings .col-lg-4 { order: 2; }
+    .admin-settings .col-lg-8 { order: 1; }
+  }
+  

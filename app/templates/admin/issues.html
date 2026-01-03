@@ -1,0 +1,106 @@
+{# templates/admin/issues.html #}
+{% extends "base.html" %}
+{% block title %}Admin — Issues{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/issues.css') }}">
+{% endblock %}
+
+{% block navbar %}
+  {% include "partials/admin_nav.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4 admin-issues">
+
+  <div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Issues</h2>
+      <p class="text-muted mb-0">View and manage currently issued books, returns, renewals and fines.</p>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button id="refreshIssuesBtn" class="btn btn-outline-secondary">Refresh</button>
+      <div class="btn-group">
+        <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">Actions</button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" id="exportCsv">Export CSV</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+      <div class="row g-3 align-items-center">
+        <div class="col-md-5">
+          <input id="issueSearch" class="form-control" placeholder="Search by user name, book title, or id...">
+        </div>
+
+        <div class="col-md-3">
+          <select id="statusFilter" class="form-select">
+            <option value="all">All statuses</option>
+            <option value="on_loan">On loan</option>
+            <option value="overdue">Overdue</option>
+            <option value="returned">Returned</option>
+          </select>
+        </div>
+
+        <div class="col-md-2 text-end">
+          <small id="issuesCount" class="text-muted">Loading…</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" id="issuesTable">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Member</th>
+            <th>Book</th>
+            <th>Issued</th>
+            <th>Due</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="issuesTbody">
+          <!-- populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- DETAILS modal -->
+<div class="modal fade" id="issueDetailsModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content" id="issueDetailsContent"></div>
+  </div>
+</div>
+
+<!-- CONFIRM modal (return/renew/delete) -->
+<div class="modal fade" id="issueConfirmModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="issueConfirmTitle">Confirm</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="issueConfirmBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-link" data-bs-dismiss="modal">Cancel</button>
+        <button id="issueConfirmAction" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/admin/issues.js') }}"></script>
+{% endblock %}

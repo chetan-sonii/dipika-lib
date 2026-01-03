@@ -1,71 +1,169 @@
+/* ================================
+   Admin Books – Professional Layout
+   ================================ */
 
-/* --- Page layout --- */
-.page-actions {
-  gap: 12px;
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-}
-
-/* Search box */
-.search-box {
-  min-width: 320px;
-  max-width: 640px;
-}
-
-/* Table visuals */
-.table thead th {
-  vertical-align: middle;
-}
-.table tbody tr:hover {
-  transform: translateY(-3px);
-  transition: transform .18s ease;
-  box-shadow: 0 6px 18px rgba(0,0,0,.06);
-}
-
-/* Badges */
-.badge-availability {
-  background: linear-gradient(180deg,#1fa777,#107a46);
-  color: #fff;
-  padding: .35rem .55rem;
-  border-radius: .6rem;
-  font-weight:600;
-  font-size:.95rem;
-}
-
-/* Small stat badges */
-.badge-stat {
-  border-radius: .5rem;
-  padding:.25rem .45rem;
-  font-weight:600;
-}
-
-/* Action buttons */
-.action-btn {
-  min-width:68px;
-}
-
-/* Thumbnail preview small square inside table (hidden by default) */
-.book-thumb {
-  width:48px;
-  height:64px;
-  object-fit:cover;
-  border-radius:4px;
-  box-shadow: 0 6px 16px rgba(0,0,0,.08);
-  display:inline-block;
-}
-
-/* Table row status coloring (outline) */
-.row-overdue { background: linear-gradient(90deg,#fff8f7,#fff); }
-.row-active { background: linear-gradient(90deg,#fffaf9,#fff); }
-
-/* Pagination */
-.pagination {
-  gap: .25rem;
-}
-
-/* Responsive tweaks */
-@media (max-width: 900px) {
-  .search-box { min-width: 200px; max-width: 100%; }
-  .table-responsive { font-size: .95rem; }
-}
+   .admin-books {
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #212529;
+  }
+  
+  /* ---------- Stats ---------- */
+  .stat-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 6px 18px rgba(0,0,0,.04);
+  }
+  .stat-label {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #6c757d;
+  }
+  .stat-value {
+    font-size: 1.7rem;
+    font-weight: 600;
+    margin-top: .35rem;
+  }
+  
+  /* ---------- Grid container tweaks ---------- */
+  #booksGrid {
+    align-items: stretch;
+  }
+  
+  /* ensure each col uses full height card */
+  .book-card {
+    display: flex;
+  }
+  
+  /* ---------- Card ---------- */
+  .book-card .card {
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform .18s ease, box-shadow .18s ease;
+    background: #fff;
+    min-height: 360px; /* keeps uniform grid */
+  }
+  .book-card .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 32px rgba(0,0,0,.06);
+  }
+  
+  /* ---------- Thumbnail (fixed, proportional) ---------- */
+  .thumb-wrap {
+    width: 100%;
+    height: 160px;                /* reduced, consistent height */
+    background: #f6f7f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(0,0,0,0.03);
+  }
+  
+  /* important: keep book image centered and contained */
+  .book-thumb {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;          /* show full cover without weird cropping */
+    display: block;
+    padding: 10px;
+    background: transparent;
+  }
+  
+  /* ---------- Card Body ---------- */
+  .book-card .card-body {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    flex: 1 1 auto; /* allow body to fill remaining vertical space */
+  }
+  
+  /* Title / author */
+  .book-title {
+    font-size: .98rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #111827;
+    margin-bottom: 2px;
+  }
+  .book-author {
+    font-size: .82rem;
+    color: #6c757d;
+  }
+  
+  /* meta */
+  .book-meta { font-size: .78rem; color: #6c757d; margin-top: .25rem; }
+  .book-meta div { margin-top: .2rem; }
+  
+  /* availability badges */
+  .badge.status-active {
+    background: rgba(25,135,84,.12);
+    color: #198754;
+    padding: .35rem .7rem;
+    border-radius: 999px;
+    font-size: .72rem;
+  }
+  .badge.status-blocked {
+    background: rgba(220,53,69,.12);
+    color: #dc3545;
+    padding: .35rem .7rem;
+    border-radius: 999px;
+    font-size: .72rem;
+  }
+  
+  /* ---------- actions row (bottom aligned) ---------- */
+  .book-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    margin-top: auto;
+  }
+  .book-actions .btn {
+    font-size: .77rem;
+    padding: .35rem .6rem;
+  }
+  
+  /* smaller spacing for buttons */
+  .btn-group .btn {
+    padding: .35rem .6rem;
+  }
+  
+  /* ---------- modal preview adjustments ---------- */
+  .modal .book-thumb {
+    aspect-ratio: 3 / 4;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  
+  /* ---------- responsiveness ---------- */
+  @media (min-width: 1200px) {
+    /* four columns, enough spacing */
+    .col-xl-3.book-card { padding-left: .5rem; padding-right: .5rem; }
+  }
+  @media (max-width: 992px) {
+    .thumb-wrap { height: 140px; }
+    .book-card .card { min-height: 320px; }
+  }
+  @media (max-width: 576px) {
+    .thumb-wrap { height: 120px; }
+    .book-title { font-size: .95rem; }
+    .book-card .card { min-height: 300px; }
+  }
+  
+  /* Utility: truncation (if titles very long) */
+  .book-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  
+  /* subtle helper to space grid rows well */
+  #booksGrid > .row, #booksGrid > .col, #booksGrid .book-card { margin-bottom: 0; }
+  
+  

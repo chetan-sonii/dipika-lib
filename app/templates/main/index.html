@@ -59,18 +59,18 @@
                             
                             <div class="auth-guest d-flex gap-2">
                                 {% if current_user.is_authenticated %} {% if current_user.role == "admin" %}  
-                                    <a href="#login" class="btn btn-custom-login">
+                                    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-custom-login">
                                         Admin Dashboard
                                     </a>
-                                    <a href="#register" class="btn btn-custom-register">
+                                    <a href="{{ url_for('auth.logout') }}" class="btn btn-custom-register">
                                         Logout
                                     </a>
                                 {% endif %}
                                 {% elif current_user.is_authenticated %} {% if current_user.role == "member" %}  
-                                    <a href="#login" class="btn btn-custom-login">
+                                    <a href="{{ url_for('users.dashboard') }}" class="btn btn-custom-login">
                                       My Account
                                     </a>
-                                    <a href="#register" class="btn btn-custom-register">
+                                    <a href="{{ url_for('auth.logout') }}" class="btn btn-custom-register">
                                       Logout
                                     </a>
                                 {% endif %}
@@ -188,7 +188,7 @@
                     <h2 class="about-title mb-4">A Modern Sanctuary for <span class="text-primary-color">Curious Minds</span></h2>
                     
                     <p class="about-text mb-4">
-                        NexLib was born from a simple idea: that knowledge should be as fluid and accessible as the digital world we live in. We aren't just a collection of books; we are a <strong>nexus</strong> of interaction, technology, and community.
+                    Dipika-Lib was born from a simple idea: that knowledge should be as fluid and accessible as the digital world we live in. We aren't just a collection of books; we are a <strong>nexus</strong> of interaction, technology, and community.
                     </p>
 
                     <div class="row g-4 mt-2">

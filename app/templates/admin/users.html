@@ -1,22 +1,64 @@
 {% extends "base.html" %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/users.css') }}">
+
+{% endblock %}
 {% block navbar %}
   {% include "partials/admin_nav.html" %}
 {% endblock %}
 
 {% block content %}
-<div class="container py-4">
+<div class="container-fluid px-4 py-4 admin-users">
 
-  <h2 class="fw-bold mb-4">Users</h2>
+  <!-- PAGE HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4 animate__animated animate__fadeInDown">
+    <div>
+      <h2 class="fw-bold mb-1">User Management</h2>
+      <p class="text-muted mb-0">Manage members, permissions and account status</p>
+    </div>
+  </div>
 
-  <div class="card shadow-sm border-0">
+  <!-- FILTER BAR -->
+  <div class="card border-0 shadow-sm mb-4 animate__animated animate__fadeInUp">
+    <div class="card-body">
+      <div class="row g-3 align-items-center">
+
+        <div class="col-md-4">
+          <input type="text"
+                 id="userSearch"
+                 class="form-control"
+                 placeholder="Search by name or email">
+        </div>
+
+        <div class="col-md-3">
+          <select id="roleFilter" class="form-select">
+            <option value="all">All Roles</option>
+            <option value="admin">Admin</option>
+            <option value="member">Member</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <select id="statusFilter" class="form-select">
+            <option value="all">All Status</option>
+            <option value="active">Active</option>
+            <option value="blocked">Blocked</option>
+          </select>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- USERS TABLE -->
+  <div class="card border-0 shadow-sm animate__animated animate__fadeInUp">
     <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
+      <table class="table table-hover align-middle mb-0 admin-users-table">
 
-        <thead class="table-light">
+        <thead>
           <tr>
-            <th>Name</th>
-            <th>Email</th>
+            <th>User</th>
             <th>Role</th>
             <th>Total Issues</th>
             <th>Active Issues</th>
@@ -25,46 +67,63 @@
           </tr>
         </thead>
 
-        <tbody>
+        <tbody id="usersTable">
           {% for user, total_issues, active_issues in users %}
-          <tr>
-            <td>{{ user.name }}</td>
-            <td class="text-muted">{{ user.email }}</td>
+          <tr data-name="{{ user.name|lower }}"
+              data-email="{{ user.email|lower }}"
+              data-role="{{ user.role }}"
+              data-status="{{ 'active' if user.is_active else 'blocked' }}"
+              class="animate__animated animate__fadeIn">
+
             <td>
-              <span class="badge bg-{{ 'primary' if user.role == 'admin' else 'secondary' }}">
-                {{ user.role }}
+              <div class="d-flex align-items-center">
+                <div class="user-avatar me-3">
+                  {{ user.name[0]|upper }}
+                </div>
+                <div>
+                  <div class="fw-semibold">{{ user.name }}</div>
+                  <div class="text-muted small">{{ user.email }}</div>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <span class="badge role-badge {{ 'role-admin' if user.role == 'admin' else 'role-member' }}">
+                {{ user.role|capitalize }}
               </span>
             </td>
+
             <td>{{ total_issues or 0 }}</td>
-            <td>{{ active_issues or 0 }}</td>
+
+            <td>
+              <span class="fw-semibold">{{ active_issues or 0 }}</span>
+            </td>
+
             <td>
               {% if user.is_active %}
-                <span class="badge bg-success">Active</span>
+                <span class="badge status-active">Active</span>
               {% else %}
-                <span class="badge bg-danger">Blocked</span>
+                <span class="badge status-blocked">Blocked</span>
               {% endif %}
             </td>
+
             <td class="text-end">
-              <a
-                href="{{ url_for('admin.user_detail', user_id=user.id) }}"
-                class="btn btn-outline-primary btn-sm">
+              <a href="{{ url_for('admin.user_detail', user_id=user.id) }}"
+                 class="btn btn-sm btn-outline-primary">
                 View
               </a>
 
               {% if user.role != 'admin' %}
-              <form
-                method="POST"
-                action="{{ url_for('admin.toggle_user', user_id=user.id) }}"
-                class="d-inline"
-              >
-                <button
-                  class="btn btn-outline-danger btn-sm"
-                  onclick="return confirm('Are you sure?')">
-                  {{ 'Block' if user.is_active else 'Unblock' }}
-                </button>
-              </form>
+              <button
+                class="btn btn-sm btn-outline-danger js-toggle-user"
+                data-user-id="{{ user.id }}"
+                data-url="{{ url_for('admin.api_toggle_user', user_id=user.id) }}">
+                {{ 'Block' if user.is_active else 'Unblock' }}
+              </button>
+
               {% endif %}
             </td>
+
           </tr>
           {% endfor %}
         </tbody>
@@ -74,4 +133,8 @@
   </div>
 
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/admin/users.js') }}"></script>
 {% endblock %}

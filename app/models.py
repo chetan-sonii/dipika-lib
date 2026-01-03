@@ -1,13 +1,14 @@
 # app/models.py
 from datetime import datetime, timedelta
 from decimal import Decimal
-
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from sqlalchemy import Enum
 from sqlalchemy.sql import func
 
-from .extensions import db, login_manager
+from app.extensions import db, login_manager
+import os
+from flask import current_app, url_for
 
 
 # --------------------------------------------------
@@ -39,12 +40,13 @@ class User(db.Model, UserMixin):
     def __repr__(self):
         return f"<User {self.email} ({self.role})>"
 
+    def avatar_default_url(self):
+        return f"images/uploads/avatars"
+
 
 @login_manager.user_loader
 def load_user(user_id):
-    print("🔥 load_user called with:", user_id)
     user = User.query.get(int(user_id))
-    print("🔥 loaded user:", user)
     return user
 
 
@@ -93,7 +95,22 @@ class Book(db.Model):
 
     @property
     def thumbnail_url(self):
-        return "/static/img/book-placeholder.png"
+        """
+        Prefer an uploaded file at static/images/books/{id}.{ext}.
+        Fallback to placeholder.
+        """
+        # directory where uploaded files are saved
+        allowed_exts = ("jpg", "jpeg", "png", "webp")
+        static_folder = current_app.static_folder  # e.g. /.../static
+        images_dir = os.path.join(static_folder, "images", "books")
+
+        for ext in allowed_exts:
+            fname = f"{self.id}.{ext}"
+            if os.path.exists(os.path.join(images_dir, fname)):
+                return url_for("static", filename=f"images/books/{fname}")
+
+        # fallback placeholder
+        return url_for("static", filename=r"images/uploads/books/thumbs/book_placeholder.png")
 
 
 # --------------------------------------------------

@@ -1,0 +1,103 @@
+{# templates/admin/settings.html #}
+{% extends "base.html" %}
+{% block title %}Library Settings{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/settings.css') }}">
+{% endblock %}
+
+{% block navbar %}
+  {% include "partials/admin_nav.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4 admin-settings">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Library Settings</h2>
+      <p class="text-muted mb-0">Global loan rules and fines. You can update settings live — changes apply immediately.</p>
+    </div>
+    <div>
+      <button id="resetDefaultsBtn" class="btn btn-outline-danger me-2">Reset to Defaults</button>
+      <button id="saveSettingsBtn" class="btn btn-primary">Save</button>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <form id="settingsForm">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Max books per member</label>
+                <input type="number" min="0" id="max_books" name="max_books" class="form-control"
+                       value="{{ config.loan_rules.max_books_per_user }}">
+                <div class="form-text">Maximum number of books a member may borrow simultaneously.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Loan days</label>
+                <input type="number" min="1" id="loan_days" name="loan_days" class="form-control"
+                       value="{{ config.loan_rules.loan_days }}">
+                <div class="form-text">Default loan period in days when issuing a book.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Grace days</label>
+                <input type="number" min="0" id="grace_days" name="grace_days" class="form-control"
+                       value="{{ config.loan_rules.grace_days }}">
+                <div class="form-text">Days after due date before fines begin.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Fine per day (₹)</label>
+                <input type="number" min="0" step="0.01" id="fine_per_day" name="fine_per_day" class="form-control"
+                       value="{{ config.loan_rules.fine_per_day }}">
+                <div class="form-text">Monetary fine applied per each day late (after grace days).</div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Notes (admin only)</label>
+                <textarea id="admin_notes" name="admin_notes" rows="3" class="form-control"
+                          placeholder="Optional internal notes about policy changes"></textarea>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card-footer text-muted small">
+          Changes are saved to a single configuration row. Use Reset to Defaults to restore safe defaults.
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <h6 class="mb-2">Current summary</h6>
+          <ul class="list-unstyled small">
+            <li><strong>Max books:</strong> <span id="summaryMaxBooks">{{ config.loan_rules.max_books_per_user }}</span></li>
+            <li><strong>Loan days:</strong> <span id="summaryLoanDays">{{ config.loan_rules.loan_days }}</span></li>
+            <li><strong>Grace days:</strong> <span id="summaryGraceDays">{{ config.loan_rules.grace_days }}</span></li>
+            <li><strong>Fine/day:</strong> ₹<span id="summaryFine">{{ config.loan_rules.fine_per_day }}</span></li>
+          </ul>
+
+          <div class="mt-3">
+            <button id="previewRulesBtn" class="btn btn-outline-primary btn-sm">Preview Changes</button>
+            <button id="exportJsonBtn" class="btn btn-outline-secondary btn-sm">Export JSON</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-3 text-muted small">
+        <strong>Tip:</strong> Use API `/admin/api/settings` for programmatic updates.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/admin/settings.js') }}"></script>
+{% endblock %}
