@@ -7,5 +7,5 @@ main_bp = Blueprint(
 )
 
 @main_bp.route("/")
-def dashboard():
+def index():
     return render_template("main/index.html")

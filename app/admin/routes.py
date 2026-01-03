@@ -247,7 +247,23 @@ def api_toggle_user(user_id):
 # ==================================================
 
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
-UPLOAD_DIR = os.path.join("static", "images", "books")  # relative to project root
+UPLOAD_BASE = os.path.join("static", "images", "uploads", "books", "thumbs")  # relative to project root
+PLACEHOLDER_FILENAME = "book_placeholder.png"
+
+def remove_existing_covers(book_id):
+    """Remove any existing cover files for book_id in the thumbs directory."""
+    upload_abs = os.path.join(current_app.root_path, UPLOAD_BASE)
+    for ext in ("jpg", "jpeg", "png", "webp"):
+        path = os.path.join(upload_abs, f"{book_id}.{ext}")
+        if os.path.exists(path):
+            try:
+                os.remove(path)
+            except OSError:
+                current_app.logger.exception("Failed to remove %s", path)
+
+
+
+
 
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
@@ -340,7 +356,6 @@ def api_book_get(book_id):
 @login_required
 @admin_required
 def api_book_create():
-    # Accepts multipart/form-data (for file upload) or JSON
     title = request.form.get("title") or (request.json and request.json.get("title"))
     author = request.form.get("author") or (request.json and request.json.get("author"))
     isbn = request.form.get("isbn") or (request.json and request.json.get("isbn"))
@@ -360,26 +375,32 @@ def api_book_create():
         category_id=int(category_id) if category_id else None
     )
     db.session.add(book)
-    db.session.commit()  # now book.id exists
+    db.session.flush()  # don't commit yet; we need book.id
 
-    # handle thumbnail file if present
+    # handle thumbnail file if present (save into uploads/thumbs and set book.cover)
     if "thumbnail" in request.files:
         f = request.files["thumbnail"]
-        if f and allowed_file(f.filename):
+        if f and f.filename and allowed_file(f.filename):
             ext = secure_filename(f.filename).rsplit(".", 1)[1].lower()
             fname = f"{book.id}.{ext}"
-            upload_path = os.path.join(current_app.root_path, "static", "images", "books")
-            os.makedirs(upload_path, exist_ok=True)
-            f.save(os.path.join(upload_path, fname))
+            upload_abs = os.path.join(current_app.root_path, UPLOAD_BASE)
+            os.makedirs(upload_abs, exist_ok=True)
+            save_path = os.path.join(upload_abs, fname)
+            f.save(save_path)
+            book.cover = fname
+
+    db.session.commit()
     return jsonify({"success": True, "book": book_to_dict(book)})
 
+
 # ---------- API: update book ----------
-@admin_bp.route("/api/books/<int:book_id>", methods=["PUT", "POST"])
+@admin_bp.route("/api/books/<int:book_id>", methods=["POST", "PUT"])
 @login_required
 @admin_required
 def api_book_update(book_id):
     b = Book.query.get_or_404(book_id)
 
+    # Accept both form (multipart) or json
     data = request.form if request.form else (request.json or {})
     title = data.get("title")
     author = data.get("author")
@@ -392,27 +413,43 @@ def api_book_update(book_id):
     if author is not None: b.author = author
     if isbn is not None: b.isbn = isbn
     if total_copies is not None:
-        b.total_copies = int(total_copies)
+        try:
+            b.total_copies = int(total_copies)
+        except (TypeError, ValueError):
+            pass
     if available_copies is not None:
-        b.available_copies = int(available_copies)
+        try:
+            b.available_copies = int(available_copies)
+        except (TypeError, ValueError):
+            pass
     if category_id is not None:
-        b.category_id = int(category_id)
+        try:
+            b.category_id = int(category_id)
+        except (TypeError, ValueError):
+            pass
 
-    db.session.commit()
-
-    # handle thumbnail upload (optional) — request.files works with POST; for PUT you may send multipart too
+    # handle thumbnail upload — prefer POST multipart/form-data from frontend
     if "thumbnail" in request.files:
         f = request.files["thumbnail"]
-        if f and allowed_file(f.filename):
+        if f and f.filename and allowed_file(f.filename):
             ext = secure_filename(f.filename).rsplit(".", 1)[1].lower()
             fname = f"{b.id}.{ext}"
-            upload_path = os.path.join(current_app.root_path, "static", "images", "books")
-            os.makedirs(upload_path, exist_ok=True)
-            f.save(os.path.join(upload_path, fname))
 
+            # remove previous covers (any extension)
+            remove_existing_covers(b.id)
+
+            upload_abs = os.path.join(current_app.root_path, UPLOAD_BASE)
+            os.makedirs(upload_abs, exist_ok=True)
+            f.save(os.path.join(upload_abs, fname))
+
+            # update db field
+            b.cover = fname
+
+    db.session.commit()
     return jsonify({"success": True, "book": book_to_dict(b)})
 
-# ---------- API: delete book ----------
+
+
 # ---------- API: delete book ----------
 # noinspection PyBroadException
 @admin_bp.route("/api/books/<int:book_id>", methods=["DELETE"])
@@ -421,7 +458,6 @@ def api_book_update(book_id):
 def api_book_delete(book_id):
     b = Book.query.get_or_404(book_id)
 
-    # Prevent deletion if there are issues referencing this book.
     issue_count = Issue.query.filter_by(book_id=book_id).count()
     if issue_count > 0:
         return jsonify({
@@ -429,16 +465,15 @@ def api_book_delete(book_id):
             "message": f"Cannot delete book — {issue_count} issue(s) are linked to this book. Please resolve them first."
         }), 400
 
-    # Remove thumbnail files if exist
-    upload_path = os.path.join(current_app.root_path, "static", "images", "books")
+    # remove files from UPLOAD_BASE
+    upload_abs = os.path.join(current_app.root_path, UPLOAD_BASE)
     try:
         for ext in ("jpg", "jpeg", "png", "webp"):
-            path = os.path.join(upload_path, f"{b.id}.{ext}")
+            path = os.path.join(upload_abs, f"{b.id}.{ext}")
             if os.path.exists(path):
                 try:
                     os.remove(path)
                 except OSError:
-                    # don't fail the entire delete just because a file couldn't be removed
                     current_app.logger.exception("Failed to remove thumbnail %s", path)
     except Exception:
         current_app.logger.exception("Error while removing thumbnails %s", book_id)
@@ -448,7 +483,7 @@ def api_book_delete(book_id):
         db.session.commit()
     except Exception as e:
         db.session.rollback()
-        current_app.logger.exception(f"Failed to delete book %s {e}", book_id)
+        current_app.logger.exception("Failed to delete book %s: %s", book_id, e)
         return jsonify({
             "success": False,
             "message": "Internal server error while deleting book."

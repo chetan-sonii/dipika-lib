@@ -26,7 +26,7 @@ def _save_avatar_file(file_storage, user_id):
     ext = os.path.splitext(filename)[1].lower()
     if ext not in ALLOWED_EXT:
         return None, "Unsupported image format"
-    avatars_dir = os.path.join(current_app.static_folder, "images", "avatars")
+    avatars_dir = os.path.join(current_app.static_folder, "images","uploads", "avatars")
     os.makedirs(avatars_dir, exist_ok=True)
     new_name = f"{user_id}{ext}"
     path = os.path.join(avatars_dir, new_name)

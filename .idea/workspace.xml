@@ -4,16 +4,17 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="72eb1270-727b-4937-952c-9ad5fb807416" name="Changes" comment="fixing the double API Call error">
+    <list default="true" id="72eb1270-727b-4937-952c-9ad5fb807416" name="Changes" comment="ALL THE ERRORS FIXED.AlMOST COMPLETE">
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/books/routes.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/books/routes.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/static/js/users/browse_books.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/static/js/users/browse_books.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/static/js/users/dashboard.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/static/js/users/dashboard.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/static/js/users/my_books.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/static/js/users/my_books.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/base.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/main/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/main/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/users/browse_books.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/users/browse_books.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/users/my_books.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/users/my_books.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/admin/routes.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/admin/routes.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/auth/routes.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/auth/routes.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/main/routes.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/main/routes.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/templates/users/dashboard.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/users/dashboard.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/users/routes.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/users/routes.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dbs.py" beforeDir="false" afterPath="$PROJECT_DIR$/dbs.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/__init__.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -24,6 +25,7 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="Python Script" />
+        <option value="Setup Script" />
       </list>
     </option>
   </component>
@@ -201,14 +203,34 @@
       <option name="project" value="LOCAL" />
       <updated>1767448636083</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="ALL THE ERRORS FIXED.AlMOST COMPLETE">
+      <option name="closed" value="true" />
+      <created>1767450541079</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1767450541079</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Initial Commit" />
     <MESSAGE value="making Admin Dashboard" />
     <MESSAGE value="finishing users page" />
     <MESSAGE value="fixing the double API Call error" />
-    <option name="LAST_COMMIT_MESSAGE" value="fixing the double API Call error" />
+    <MESSAGE value="ALL THE ERRORS FIXED.AlMOST COMPLETE" />
+    <option name="LAST_COMMIT_MESSAGE" value="ALL THE ERRORS FIXED.AlMOST COMPLETE" />
   </component>
 </project>

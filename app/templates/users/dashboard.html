@@ -25,7 +25,7 @@
           <div class="text-start info-list">
             <div><span class="label">Phone:</span> <span class="value">{{ current_user.phone or '-' }}</span></div>
             <div><span class="label">Address:</span> <span class="value">{{ current_user.address or '-' }}</span></div>
-            <div><span class="label">Joined:</span> <span class="value">{{ current_user.created_at.strftime('%d %b %Y') }}</span></div>
+            <div><span class="label">Joined:</span> <span class="value">{{ current_user.created_at.strftime('%d %m %Y') if current_user.created_at else "—" }}</span></div>
           </div>
 
           <button class="btn btn-outline-primary btn-sm mt-3 w-100" id="openEditProfile">Edit profile</button>

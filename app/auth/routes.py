@@ -1,6 +1,7 @@
 # app/auth/routes.py
 from urllib.parse import urlparse
 
+from cffi.cffi_opcode import PRIM_INT
 from flask import render_template, redirect, url_for, flash, request
 from flask_login import login_user, logout_user, current_user
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -52,6 +53,7 @@ def login():
 
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
+    print("4")
     if current_user.is_authenticated:
         return _redirect_by_role(current_user)
 
@@ -62,8 +64,7 @@ def register():
         existing = User.query.filter_by(email=email_clean).first()
         if existing:
             flash("Email already registered. Try logging in.", "warning")
-            return render_template("auth/register.html", form=form)
-
+            return render_template("auth/login.html", form=form)
         # create user
         hashed = generate_password_hash(form.password.data)
         user = User(
@@ -72,16 +73,16 @@ def register():
             password_hash=hashed,
             phone=form.phone.data.strip() if form.phone.data else None,
             address=form.address.data.strip() if form.address.data else None,
-            role="member"
         )
-
+        print("3")
         db.session.add(user)
         db.session.commit()
-
+        print("2")
         # auto-login after registration
         login_user(user)
         flash("Account created and logged in.", "success")
-        return _redirect_by_role(user)
+        print("1")
+        return redirect(url_for("users.dashboard"))
 
     return render_template("auth/register.html", form=form)
 
@@ -90,4 +91,4 @@ def register():
 def logout():
     logout_user()
     flash("You have been logged out", "info")
-    return redirect(url_for("auth.login"))
+    return redirect(url_for("main.index"))

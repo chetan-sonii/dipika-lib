@@ -5,7 +5,7 @@ dbs.py
 - Creates all tables
 - Seeds users, admins, categories, books, library_config, issues
 """
-
+from app.models import User,LibraryConfig,Category,Book,Issue
 import os
 import random
 from datetime import datetime, timedelta
@@ -13,8 +13,7 @@ from decimal import Decimal
 
 from dotenv import load_dotenv
 from sqlalchemy import (
-    create_engine, Column, Integer, String, DateTime,
-    ForeignKey, Enum, DECIMAL, JSON, text
+    create_engine,text
 )
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 from sqlalchemy.sql import func
@@ -61,70 +60,6 @@ Base = declarative_base()
 # Models (ONLY for seeding)
 # --------------------------------------------------
 
-class User(Base):
-    __tablename__ = "users"
-
-    id = Column(Integer, primary_key=True)
-    name = Column(String(100))
-    email = Column(String(120), unique=True)
-    password_hash = Column(String(255))
-    role = Column(Enum("admin", "member"), default="member")
-    created_at = Column(DateTime, default=func.now())
-
-    issues = relationship("Issue", back_populates="user")
-
-
-class Category(Base):
-    __tablename__ = "categories"
-
-    id = Column(Integer, primary_key=True)
-    name = Column(String(100), unique=True)
-
-    books = relationship("Book", back_populates="category")
-
-
-class Book(Base):
-    __tablename__ = "books"
-
-    id = Column(Integer, primary_key=True)
-    title = Column(String(200))
-    author = Column(String(120))
-    isbn = Column(String(20), unique=True)
-    total_copies = Column(Integer)
-    available_copies = Column(Integer)
-
-    category_id = Column(Integer, ForeignKey("categories.id"))
-    category = relationship("Category", back_populates="books")
-
-    issues = relationship("Issue", back_populates="book")
-
-
-class Issue(Base):
-    __tablename__ = "issues"
-
-    id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"))
-    book_id = Column(Integer, ForeignKey("books.id"))
-
-    issued_at = Column(DateTime)
-    due_date = Column(DateTime)
-    returned_at = Column(DateTime, nullable=True)
-    fine = Column(DECIMAL(10, 2), default=0)
-
-    user = relationship("User", back_populates="issues")
-    book = relationship("Book", back_populates="issues")
-
-
-class LibraryConfig(Base):
-    """
-    Stores all library rules in JSON format.
-    Expected to have ONLY ONE ROW.
-    """
-    __tablename__ = "library_config"
-
-    id = Column(Integer, primary_key=True)
-    config = Column(JSON, nullable=False)
-    updated_at = Column(DateTime, default=func.now(), onupdate=func.now())
 
 
 # --------------------------------------------------
@@ -176,7 +111,10 @@ for i in range(1, 6):
         name=f"Admin {i}",
         email=f"admin{i}@library.com",
         password_hash=generate_password_hash("admin123"),
-        role="admin"
+        role="admin",
+        phone="7412589630",
+        address=f"Sample Address {i}",
+
     )
     session.add(user)
     users.append(user)
@@ -187,7 +125,9 @@ for i in range(1, 26):
         name=f"User {i}",
         email=f"user{i}@library.com",
         password_hash=generate_password_hash("user123"),
-        role="member"
+        role="member",
+        phone="7412589630",
+        address=f"Sample Address {i}",
     )
     session.add(user)
     users.append(user)

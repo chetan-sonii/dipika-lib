@@ -1,5 +1,5 @@
 # app/models.py
-from datetime import datetime, timedelta
+from datetime import datetime,timezone
 from decimal import Decimal
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
@@ -25,10 +25,10 @@ class User(db.Model, UserMixin):
     role = db.Column(Enum("admin", "member"), default="member", nullable=False)
     phone = db.Column(db.String(20), nullable=True)
     address = db.Column(db.String(255), nullable=True)
-    created_at = db.Column(db.DateTime, server_default=func.now())
+    created_at = db.Column(db.DateTime, default=datetime.now(timezone.utc))
     is_active = db.Column(db.Boolean, default=True)
     issues = db.relationship("Issue", back_populates="user", lazy="dynamic")
-    avatar = db.Column(db.String(100))
+    avatar = db.Column(db.String(100), default='default.png')
 
     def is_admin(self):
         return self.role == "admin"
@@ -110,11 +110,6 @@ class Book(db.Model):
     # ----------------------------
     @property
     def thumbnail_url(self):
-        """
-        Always returns a valid image URL.
-        Uses:
-        static/images/uploads/books/thumbs/<cover>
-        """
         base_path = "images/uploads/books/thumbs"
         filename = self.cover or "book_placeholder.png"
 
