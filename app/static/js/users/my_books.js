@@ -1,3 +1,4 @@
+console.log("my_books.js loaded");
 // static/js/users/my_books.js
 document.addEventListener("DOMContentLoaded", function () {
     const confirmModalEl = document.getElementById("confirmModalLocal");

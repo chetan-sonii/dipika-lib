@@ -1,6 +1,7 @@
 // static/js/users/dashboard.js
 // Single-file, idempotent dashboard script.
 // Safe to include — it will run initialization only once.
+console.log("dashboard.js Loaded");
 if (!window.__users_dashboard_initialized) {
   window.__users_dashboard_initialized = true;
 

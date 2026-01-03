@@ -58,31 +58,32 @@
                         <div class="d-flex align-items-center">
                             
                             <div class="auth-guest d-flex gap-2">
-                                {% if current_user.is_authenticated %} {% if current_user.role == "admin" %}  
-                                    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-custom-login">
-                                        Admin Dashboard
-                                    </a>
-                                    <a href="{{ url_for('auth.logout') }}" class="btn btn-custom-register">
-                                        Logout
-                                    </a>
-                                {% endif %}
-                                {% elif current_user.is_authenticated %} {% if current_user.role == "member" %}  
-                                    <a href="{{ url_for('users.dashboard') }}" class="btn btn-custom-login">
-                                      My Account
-                                    </a>
-                                    <a href="{{ url_for('auth.logout') }}" class="btn btn-custom-register">
-                                      Logout
-                                    </a>
-                                {% endif %}
-                                {% else %}
-                                
-                                    <a href="{{ url_for('auth.login') }}" class="btn btn-custom-login">
-                                        Login
-                                    </a>
-                                    <a href="{{ url_for('auth.register') }}" class="btn btn-custom-register">
-                                      Register
-                                    </a>  
-                                {% endif %}
+                                {% if current_user.is_authenticated %}
+    {# 1. Role-Specific Dashboard Button #}
+    {% if current_user.role == "admin" %}
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-custom-login">
+            Admin Dashboard
+        </a>
+    {% elif current_user.role == "member" %}
+        <a href="{{ url_for('users.dashboard') }}" class="btn btn-custom-login">
+            My Account
+        </a>
+    {% endif %}
+
+    {# 2. Common Logout Button (Shown for all authenticated users) #}
+    <a href="{{ url_for('auth.logout') }}" class="btn btn-custom-register">
+        Logout
+    </a>
+
+{% else %}
+    {# 3. Anonymous User Buttons #}
+    <a href="{{ url_for('auth.login') }}" class="btn btn-custom-login">
+        Login
+    </a>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-custom-register">
+        Register
+    </a>
+{% endif %}
 
                             </div>
 
